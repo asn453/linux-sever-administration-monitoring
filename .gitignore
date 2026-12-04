@@ -1,0 +1,12 @@
+# Logs
+logs/
+*.log
+
+# Environment variables and credentials
+.env
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.swp
