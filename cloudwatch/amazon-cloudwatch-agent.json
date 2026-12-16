@@ -1,0 +1,60 @@
+{
+  "agent": {
+    "metrics_collection_interval": 60,
+    "run_as_user": "root"
+  },
+  "metrics": {
+    "namespace": "LinuxServerMonitoring",
+    "append_dimensions": {
+      "InstanceId": "${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "cpu": {
+        "measurement": [
+          "cpu_usage_idle",
+          "cpu_usage_user",
+          "cpu_usage_system",
+          "cpu_usage_iowait",
+          "cpu_usage_steal"
+        ],
+        "totalcpu": true,
+        "metrics_collection_interval": 60
+      },
+      "mem": {
+        "measurement": [
+          "mem_used_percent"
+        ],
+        "metrics_collection_interval": 60
+      },
+      "disk": {
+        "measurement": [
+          "used_percent",
+          "inodes_free"
+        ],
+        "resources": [
+          "/"
+        ],
+        "metrics_collection_interval": 60
+      }
+    }
+  },
+
+ "logs": {
+  "logs_collected": {
+    "files": {
+      "collect_list": [
+        {
+          "file_path": "/home/ubuntu/linux-server-monitoring/logs/health_check.log",
+          "log_group_name": "LinuxServerMonitoring",
+          "log_stream_name": "health-check"
+        },
+        {
+          "file_path": "/home/ubuntu/linux-server-monitoring/logs/service_monitor.log",
+          "log_group_name": "LinuxServerMonitoring",
+          "log_stream_name": "service-monitor"
+        }
+      ]
+    }
+  }
+}
+}
