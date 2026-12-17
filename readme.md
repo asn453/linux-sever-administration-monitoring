@@ -205,3 +205,5 @@ Add the schedules:
 ```cron
 */5 * * * * /home/ubuntu/linux-server-monitoring/scripts/health_check.sh
 */5 * * * * /home/ubuntu/linux-server
+
+<img width="1952" height="2150" alt="image" src="https://github.com/user-attachments/assets/05d9e816-1657-4b6d-8498-3ace37a4db06" />
