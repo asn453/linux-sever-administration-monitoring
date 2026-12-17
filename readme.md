@@ -205,8 +205,9 @@ Add the schedules:
 ```cron
 */5 * * * * /home/ubuntu/linux-server-monitoring/scripts/health_check.sh
 */5 * * * * /home/ubuntu/linux-server
+```
 
-## Project Architecture
+##Project Architecture
 
 ```mermaid
 flowchart TB
