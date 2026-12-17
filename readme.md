@@ -1,137 +1,149 @@
 # Linux Server Administration, Automation & Monitoring on AWS
 
+A practical Linux system administration and monitoring project built on **AWS EC2 Ubuntu**. This project uses Bash scripts and Cron to automate server health checks, service monitoring, and system auditing. AWS CloudWatch collects system metrics and application logs, while CloudWatch Alarms and Amazon SNS provide email notifications when resource utilization crosses configured thresholds.
+
 ## Project Overview
 
-This project demonstrates Linux server administration, Bash automation and cloud-based monitoring using AWS services.
+The goal of this project is to practice Linux system administration, Bash automation, scheduled tasks, cloud monitoring, and alerting using AWS services.
 
-An Ubuntu Linux server hosted on Amazon EC2 is monitored using custom Bash scripts and the Amazon CloudWatch Agent. Scheduled tasks automatically execute health checks, while CloudWatch collects system metrics and log files. CloudWatch Alarms detect abnormal resource utilization and Amazon SNS sends email notifications.
+The Ubuntu EC2 instance is monitored through locally executed scripts and the Amazon CloudWatch Agent. Monitoring data is sent to CloudWatch, where dashboards provide visibility into server performance and alarms detect resource usage issues.
 
 ## Architecture
 
-The project uses the following architecture:
-
-- **Amazon EC2:** Hosts the Ubuntu Linux server.
-- **Bash:** Automates system health and service monitoring.
-- **Cron:** Executes monitoring scripts automatically every five minutes.
-- **Amazon CloudWatch Agent:** Collects system metrics and log files.
-- **Amazon CloudWatch Metrics:** Monitors CPU, memory, disk and inode-related metrics.
-- **Amazon CloudWatch Logs:** Stores monitoring script output.
-- **CloudWatch Dashboard:** Visualizes server performance.
-- **CloudWatch Alarms:** Detects high CPU, memory and disk utilization.
-- **Amazon SNS:** Sends email notifications when alarms enter the configured alarm state.
-- **AWS IAM Role:** Grants the EC2 instance permission to publish monitoring data to CloudWatch.
-
-See [Architecture Documentation](docs/architecture.md).
+See [Architecture Documentation](docs/architecture.md) for the system architecture diagram and component explanations.
 
 ## Technologies Used
 
-| Technology | Purpose |
+| Category | Technologies |
 |---|---|
-| Ubuntu Linux | Server operating system |
-| AWS EC2 | Cloud-hosted server |
-| Bash | Automation scripts |
-| Cron | Scheduled execution |
-| AWS IAM | Instance permissions |
-| CloudWatch Agent | Metrics and log collection |
-| CloudWatch Metrics | Performance monitoring |
-| CloudWatch Logs | Log management |
-| CloudWatch Alarms | Threshold-based alerting |
-| Amazon SNS | Email notifications |
-| Git & GitHub | Version control and documentation |
+| Cloud Platform | AWS |
+| Operating System | Ubuntu Linux |
+| Compute | Amazon EC2 |
+| Scripting | Bash |
+| Scheduling | Cron |
+| Monitoring | Amazon CloudWatch |
+| Metrics and Logs Collection | Amazon CloudWatch Agent |
+| Notifications | Amazon SNS |
+| Access Management | AWS IAM Role |
+| Version Control | Git and GitHub |
 
 ## Project Features
 
 ### 1. Linux Server Administration
 
-- Process and service management.
-- Memory and CPU monitoring.
-- Disk and filesystem management.
-- User and permission management.
-- Linux system troubleshooting.
+- Provisioned and managed an Ubuntu Linux server on Amazon EC2.
+- Practiced Linux user and group management.
+- Managed file permissions and sudo privileges.
+- Worked with processes, memory, disks, partitions, filesystems, LVM, and RAID.
+- Monitored Linux services using `systemctl`.
 
-### 2. Bash Automation
+### 2. Automated Server Health Monitoring
 
-The project contains scripts for automated server monitoring.
+Created a Bash script (`health_check.sh`) to monitor:
 
-**health_check.sh**
-- Checks CPU utilization.
-- Checks memory utilization.
-- Checks disk usage.
-- Checks inode usage.
-- Evaluates resource utilization against warning and critical thresholds.
-- Records monitoring output in a log file.
-
-**service_monitor.sh**
-- Checks the status of important Linux services.
-- Monitors SSH and Cron services.
-- Reports whether services are running.
-
-**disk_monitor.sh**
-- Included as a separate disk monitoring script.
-
-### 3. Cron Scheduling
-
-Cron automatically executes the monitoring scripts every five minutes.
-
-Example configuration:
-
-```cron
-*/5 * * * * /home/ubuntu/linux-server-monitoring/scripts/health_check.sh
-*/5 * * * * /home/ubuntu/linux-server-monitoring/scripts/service_monitor.sh
-```
-
-### 4. AWS CloudWatch Metrics
-
-The CloudWatch Agent collects system metrics from the EC2 instance.
-
-Metrics include:
-- CPU utilization (idle, user, system, I/O wait and steal).
+- CPU utilization.
 - Memory utilization.
 - Disk utilization.
-- Available inode count.
+- Inode usage.
+- Server hostname and uptime.
 
-Custom metrics are published under the namespace:
+The script checks resource utilization against warning and critical thresholds and records the results in a log file.
+
+### 3. Disk Monitoring
+
+Created a separate Bash script (`disk_monitor.sh`) to practice disk usage monitoring and reporting.
+
+### 4. Linux Service Monitoring
+
+Created `service_monitor.sh` to check the status of selected Linux services, including:
+
+- SSH
+- Cron
+
+The script reports whether each service is active and records the results in a log file.
+
+### 5. Linux System Auditing
+
+Created `system_audit.sh` to perform basic system audits, including:
+
+- Identifying users with interactive login shells.
+- Reviewing users belonging to the sudo group.
+- Displaying group memberships of interactive users.
+- Checking for failed systemd services.
+
+The audit results are recorded in a log file.
+
+### 6. Task Automation Using Cron
+
+Cron schedules the monitoring scripts so they execute automatically without requiring an open terminal session.
+
+Current intended schedules:
+
+| Script | Schedule |
+|---|---|
+| `health_check.sh` | Every 5 minutes |
+| `service_monitor.sh` | Every 5 minutes |
+| `system_audit.sh` | Every 15 minutes |
+
+### 7. AWS CloudWatch Integration
+
+Installed and configured the Amazon CloudWatch Agent on the EC2 instance.
+
+**CloudWatch Metrics**
+
+The agent collects system performance metrics, including:
+
+- CPU utilization.
+- Memory utilization.
+- Disk utilization.
+- Available inode information.
+
+Metrics are published under the custom namespace:
 
 `LinuxServerMonitoring`
 
-### 5. AWS CloudWatch Logs
+**CloudWatch Logs**
 
-The CloudWatch Agent collects the following log files:
+The agent forwards the following log files to CloudWatch:
 
 - `health_check.log`
 - `service_monitor.log`
+- `system_audit.log`
 
-Both log streams are sent to the `LinuxServerMonitoring` CloudWatch Log Group.
+The logs are organized into the `LinuxServerMonitoring` log group with separate log streams.
 
-### 6. CloudWatch Dashboard and Alarms
+### 8. CloudWatch Dashboard
 
-A CloudWatch dashboard visualizes server performance.
+Created a CloudWatch dashboard to visualize server performance, including:
 
-Three alarms are configured:
+- CPU utilization.
+- Memory utilization.
+- Disk utilization.
+
+### 9. CloudWatch Alarms and SNS Notifications
+
+Configured CloudWatch Alarms to monitor resource utilization.
 
 | Alarm | Metric | Threshold |
 |---|---|---|
-| CPU High Usage | CPU idle percentage | Less than or equal to 20% |
-| Memory High Usage | Memory used percentage | Greater than or equal to 80% |
-| Disk High Usage | Root disk used percentage | Greater than or equal to 80% |
+| Linux-CPU-High-Usage | CPU idle percentage | 20% or lower |
+| Linux-Memory-High-Usage | Memory used percentage | 80% or higher |
+| Linux-Disk-High-Usage | Disk used percentage | 80% or higher |
 
-The CPU alarm uses CPU idle percentage, so an idle value of 20% or lower indicates CPU utilization of at least 80%.
+The CPU alarm uses CPU idle percentage, so an idle value of 20% or lower indicates CPU utilization of approximately 80% or higher.
 
-### 7. Email Notifications Using SNS
+Integrated Amazon SNS with CloudWatch Alarms to send email notifications when an alarm enters the alarm state.
 
-Amazon SNS is integrated with CloudWatch Alarms.
+### 10. IAM Security
 
-When an alarm enters the ALARM state, SNS sends an email notification to the confirmed email subscription.
+Created and attached an IAM instance role to the EC2 instance with the `CloudWatchAgentServerPolicy` managed policy.
+
+This allows the CloudWatch Agent to publish monitoring data without storing AWS access keys on the EC2 instance.
 
 ## Project Structure
 
 ```text
 linux-server-monitoring/
-│
-├── scripts/
-│   ├── health_check.sh
-│   ├── disk_monitor.sh
-│   └── service_monitor.sh
 │
 ├── cloudwatch/
 │   └── amazon-cloudwatch-agent.json
@@ -140,138 +152,56 @@ linux-server-monitoring/
 │   └── architecture.md
 │
 ├── logs/
+│   ├── health_check.log
+│   ├── service_monitor.log
+│   └── system_audit.log
+│
+├── scripts/
+│   ├── health_check.sh
+│   ├── disk_monitor.sh
+│   ├── service_monitor.sh
+│   └── system_audit.sh
 │
 ├── .gitignore
 └── README.md
 ```
 
-The `logs/` directory is maintained on the EC2 instance. Generated log files are excluded from Git using `.gitignore`.
+Log files are generated on the EC2 instance and excluded from Git using `.gitignore`.
 
-## Setup and Configuration
+## Setup and Execution
 
-### Prerequisites
-
-- AWS account.
-- Ubuntu EC2 instance.
-- SSH access to the EC2 instance.
-- Git installed.
-- IAM role with the `CloudWatchAgentServerPolicy` permissions.
-
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd linux-server-monitoring
+git clone https://github.com/asn453/linux-sever-administration-monitoring.git
+cd linux-sever-administration-monitoring
 ```
 
-### Step 2: Install Required Packages
-
-```bash
-sudo apt update
-
-sudo apt install -y \
-git curl wget htop tree unzip \
-sysstat net-tools dnsutils jq
-```
-
-### Step 3: Make Scripts Executable
+### 2. Make the Scripts Executable
 
 ```bash
 chmod +x scripts/*.sh
 ```
 
-### Step 4: Create the Logs Directory
+### 3. Run the Monitoring Scripts
 
 ```bash
-mkdir -p logs
+./scripts/health_check.sh
+./scripts/disk_monitor.sh
+./scripts/service_monitor.sh
+./scripts/system_audit.sh
 ```
 
-### Step 5: Configure Cron
+### 4. Configure Cron
 
-Open the Ubuntu user's crontab:
+Edit the Ubuntu user's crontab:
 
 ```bash
 crontab -e
 ```
 
-Add:
+Add the schedules:
 
 ```cron
 */5 * * * * /home/ubuntu/linux-server-monitoring/scripts/health_check.sh
-*/5 * * * * /home/ubuntu/linux-server-monitoring/scripts/service_monitor.sh
-```
-
-### Step 6: Configure AWS IAM
-
-Create an IAM role for EC2 and attach the AWS managed policy:
-
-`CloudWatchAgentServerPolicy`
-
-Attach the role to the EC2 instance.
-
-### Step 7: Install CloudWatch Agent
-
-Download and install the appropriate CloudWatch Agent package for your Ubuntu architecture using the official AWS documentation.
-
-### Step 8: Configure CloudWatch Agent
-
-Update:
-
-`cloudwatch/amazon-cloudwatch-agent.json`
-
-Configure the agent to collect CPU, memory, disk metrics and the two monitoring log files.
-
-Validate the configuration:
-
-```bash
-python3 -m json.tool cloudwatch/amazon-cloudwatch-agent.json
-```
-
-Apply the configuration:
-
-```bash
-sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
--a fetch-config \
--m ec2 \
--c file:/home/ubuntu/linux-server-monitoring/cloudwatch/amazon-cloudwatch-agent.json \
--s
-```
-
-Check agent status:
-
-```bash
-sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
-```
-
-## Security Considerations
-
-- Use IAM roles instead of storing AWS access keys on EC2.
-- Do not commit private keys, credentials or environment files.
-- Exclude generated log files from Git.
-- Restrict SSH access through EC2 Security Groups.
-- Avoid exposing unnecessary inbound ports.
-
-## Learning Outcomes
-
-Through this project, I gained practical experience in:
-
-- Linux server administration.
-- Bash scripting and automation.
-- Cron job scheduling.
-- Linux resource and service monitoring.
-- AWS EC2 and IAM.
-- CloudWatch Metrics and Logs.
-- CloudWatch dashboards and alarms.
-- SNS-based email notifications.
-- Git and GitHub version control.
-
-## Future Improvements
-
-- Integrate Prometheus and Grafana for advanced monitoring.
-- Add automated recovery actions for selected service failures.
-- Introduce infrastructure provisioning using Terraform.
-- Integrate CI/CD for automated deployment of monitoring scripts.
-
-## Author
-
-Developed as a practical Linux administration, automation and AWS monitoring project.
+*/5 * * * * /home/ubuntu/linux-server
