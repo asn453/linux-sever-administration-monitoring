@@ -206,4 +206,20 @@ Add the schedules:
 */5 * * * * /home/ubuntu/linux-server-monitoring/scripts/health_check.sh
 */5 * * * * /home/ubuntu/linux-server
 
-<img width="1952" height="2150" alt="image" src="https://github.com/user-attachments/assets/05d9e816-1657-4b6d-8498-3ace37a4db06" />
+## Project Architecture
+
+```mermaid
+flowchart TB
+    A["AWS EC2"] --> B["Ubuntu Linux"]
+    B --> C["Cron Scheduler"]
+    C --> D["Bash Monitoring Scripts"]
+    D --> E["Local Log Files"]
+    B --> F["CloudWatch Agent"]
+    E --> F
+    F --> G["CloudWatch Metrics"]
+    F --> H["CloudWatch Logs"]
+    G --> I["CloudWatch Dashboard"]
+    G --> J["CloudWatch Alarms"]
+    J --> K["Amazon SNS"]
+    K --> L["Email Notifications"]
+    M["IAM Instance Role"] -.-> F
